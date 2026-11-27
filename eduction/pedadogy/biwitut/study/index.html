@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<title>BiwiM1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+
+body {
+        font-family: 'Arial';
+        color: #4E220F;
+        background-color: #9D6638;
+
+        max-width: 35em; margin: auto;
+        text-align: center;
+
+}
+
+details, button {
+        background-color: #F7F1DE;
+        color: inherit;
+        margin-bottom: 2em;
+        padding: 0.6em;
+        border: none;
+        text-align: left;
+	filter: drop-shadow(0px 3px 5px #4E220F);
+	border: 2px solid #4E220F;
+
+	white-space: pre-wrap;
+}
+button {
+	bottom:5%;
+	right:5%;
+	position: absolute;
+	z-index: 2;
+	cursor: pointer;
+	background-color: #C0CD99;
+}
+img {
+	mix-blend-mode: multiply;
+	width: 100%;
+}
+a {
+	font-size: 80%;
+	color: #308D39;
+}
+
+
+summary { pointer-events: none; }
+
+</style>
+
+<script>
+let showing_solution = true
+let current_card_index = 0
+
+function weiter() {
+
+	// only get all the closed cards.
+	// once a card has been reviewed, it will be open.
+	// (we do this to avoid repetition of the same card)
+	let cards = [...document.querySelectorAll("details:not([open])")]
+
+	if (cards.length == 0) {
+	// once we are through all the cards, start from the start
+		cards = document.querySelectorAll("details")
+		cards.forEach(c=>{ c.removeAttribute('open') })
+		console.log("reset")
+	}
+
+	if (showing_solution) {
+	// show the next random card
+
+
+		// hide all cards
+		document.querySelectorAll("details").forEach(c=>{ c.style.display='none' })
+
+		// then show one random one (closing it beforehand)
+		current_card_index = Math.floor(Math.random()*cards.length)
+		cards[current_card_index].style.display='block'
+
+	} else {
+	// show the solution of the current card
+
+		cards[current_card_index].open = true
+	}
+
+	showing_solution = !showing_solution
+
+}
+</script>
+
+<body onload="weiter()">
+
+<button onclick="weiter()">Weiter</button>
+
+
+
+
+
+<details><summary>Was sind und charakterisiert Kants Stufen der Erziehung?</summary>
+<img src="kant_stufen.png">
+</details>
+
+<details><summary>Was ist ein Brotgelehrter? Was ist sein Gegenteil?</summary>
+<img src="brotgelehrter.png">
+<a href="../universalgeschichte.html">Friedrich Schiller - Was heißt und zu welchem Ende studiert man Universalgeschichte?</a>
+</details>
+
+
+<details><summary>Was ist ein Dialogisches/Monologisches Verhältnis? Für welche Autoren sind diese Konzepte besonders wichtig?</summary>
+<b>Monolog</b>: Bestimmerische Erziehung. Der Erwachsene spricht, das Kind muss zuhören und gehörchen (Bolles 'Erziehung')
+
+<b>Dialog</b>: Das Kind hat mitsprache an seiner eigenen Bildung. Der Erwachsene unterstützt das Kind und hört ihm zu, statt ihn zu beherrschen. (Bolles 'Eduktion') 
+
+<img src="eduktion.png">
+
+<a href="../antipädagogik.html">Ekkehard von Braunmühl - Zeit für Kinder</a>
+<a href="../eduktion.html">Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a>
+<a href="../unterdrückte.html">Paulo Freire - Pädagogik der Unterdrückten</a>
+</details>
+
+<details><summary>Was ist Bolle's Alternative zur Erziehung? Was unterscheidet sie?</summary>
+<img src="eduktion.png">
+Eduktion kommt vom lateinischen Educere (führen, leiten).
+Bolle meint damit ein Führen des Kindes zur Mündigkeit. Im Kontrast dazu hat die Erziehung etwas <b>zerrendes</b>, bestimmerisches, das den Zögling nicht als seinen eigenen Menschen respektiert.
+
+Eduktion ist dialogisch, erziehung ist monologisch.
+
+<a href="../eduktion.html">Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a>
+<a href="../höhlengleichnis.html">vgl. Platon - Höhlengleichnis</a>
+</details>
+
+
+<details><summary>Was ist Klafki's Leistungsprinzip? Warum stellt es für die Schule ein Problem dar?</summary>
+Schule orientiert sich nach objektiv messbaren, individuellen Leistungen. Diese dienen als Legitimierungsgrundlade von sozialen Privilegien, beispielsweise besseren Berufen).
+
+Die echte arbeitswelt funktioniert allerdings nicht nach einem strikt "fairen" Leistungsprinzip; wir bereiten Schüler also auf eine Welt vor, die es so gar nicht gibt.
+
+Dazu bleiben soziale Kompetenzen hierbei ignoriert und Wettkampf zwischen Schülern wird gestärkt. Des weiteren sind kalt, objektive Leistungsmessungen wie Noten nicht förderlich für das Wachstum des Schülers.
+Besser wäre ausführlicheres Feedback, orientierung an Wachstum und persönlicher Entwicklung. 
+
+<a href="../leistungsprinzip.html">Wolfgang Klafki - Sinn und Unsinn des Leistungsprinzips</a>
+
+<a href="../chancenungleichheit.html">vgl. Pierre Bourdieu - Die Konservative Schule</a>: wir bewerten alle Schüler "objektiv gleich", ignorieren dabei ihre ungleichen Gegebenheiten (kulturelles Kapital) und sind damit nicht gerecht.
+</details>
+
+<details><summary>Was sind soziales & kulturelles Kapital?</summary>
+Sprache, Zugang zu Kunst, Kontake, soziales Milieu, etc.
+
+Dinge, die vor allem die Kinder von reicheren Familien intellektuell bereichern. Als außerschulische Bildung bieten sie einen großen Vorteil für priviligierte Schüler.
+Unter Anderem sorgen verschiedenheiten in sozialem Kapital für einen Eindruck von "Begabung" in manchen Schülern.
+
+<a href="../chancenungleichheit.html">Pierre Bourdieu - Die Konservative Schule</a>
+
+<a href="../chancenungleichheit.html">vgl. Begabung: Theodor Adorno - Erziehung zur Mündigkeit</a>
+</details>
+
+<details><summary>Was ist Mündigkeit?</summary>
+Vom Wort: Über den eigenen Mund verfügen/ für sich selbst sprechen können.
+Wir meinen damit eine geistige Reife, in der man über sich selbst und seine taten Vernunftvoll bestimmen kann.
+
+Die Fragestellung ist sehr offen, bezug auf sehr viele Autoren eignet sich hier, im besonderen <a href="../schleiermacher.html">Schleiermacher</a> und <a href="../aufklärung.html">Kant</a> wären naheliegend.
+</details>
+
+<details><summary>Für welche Autoren ist 'Kräftebildung' ein entscheidender Schlüsselbegriff? Was meinen sie damit?</summary>
+<a href="../rousseau.html">Jean-Jaques Rousseau - Emil & Julie</a>
+Kindern soll Freiraum gelassen werden, damit sie ihre Natürlichen Kräfte entwickeln können. Sie sollen rumrennen, klettern, etc. der Erzieher "Natur" soll sich entfalten können.
+
+<a href="../überpädagogik.html">Immanuel Kant - Über Pädagogik</a>
+Die zweite Stufe der 'Kultivierung' geht um das entwickeln der "Geschicklichkeit". Sowohl physische Kräfte als auch Lesen und Schreiben ist hiermit gemeint.
+</details>
+
+<details><summary>Was ist Hermeneutik? Was ist der hermeneutische Zirkel?</summary>
+Hermeneutik = Lehre über das (Text)verständnis. Wie wir (vor allem philosophische) Literatur interpretieren und verstehen.
+
+Hermeneutischer Zirkel = Die Idee, dass jedes Wissen, das wir von einem Text erlangen, zum Vorverständnis von anderen Texten wird. Wir verstehen den selben Text also anders, wenn wir ihn (erneut) mit anderem vorwissen lesen.
+<img src="hermeneutik.png">
+</details>
+
+
+
+<details><summary>Was sind Humanismus und Utilitarismus?</summary>
+<b>Utilitarismus</b> = Orientiert am Nutzen. Ein maschinelleres Denken. Technologischer und Wirtschaftlicher Fortschritt als Selbstzweck, losgelößt von der Menschheit.
+
+<b>Humanismus</b> = Orientiert am Menschen als Selbstzweck. Fokus auf Individuen.
+
+
+<a href="../eduktion.html">vgl. Arten von Fortschritt: Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a>
+
+<a href="../habenodersein.html">vgl. Erich Fromm - Haben oder Sein</a>
+
+</details>
+
+<details><summary>Was ist Bildung?</summary>
+Seeehr offene Frage. Viele richtige Antworten, viel raum für Kreativität.
+
+Naheliegende Bezüge sind <a href="../eduktion.html">Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a> (Bildung als Selbstbildung, Eduktion), sowie <a href="../humboldt.html">Humboldt - Theorie der Bildung des Menschen</a> (Bildung als Wechselwirken mit der Welt; wir haben einfluss auf die Wissenschaft und diese hat einfluss auf uns und wir wachsen an ihr).
+
+</details>
+
+<details><summary>Was ist Moral?</summary>
+<a href="../überpädagogik.html">Immanuel Kant - Über Pädagogik</a>
+Moral als der höchste Zweck der Erziehung; Moralisierung als finale Stufe.
+
+<a href="../ästhetik.html">J.F. Herbart - Über die ästhetische Darstellung der Welt</a>
+Moral als <b>ganzer</b> Zweck der Erziehung.  
+
+<a href="../rousseau.html">Jean-Jaques Rousseau - Emil & Julie</a>
+Wir sind gut geschaffen, von geburt an, und werden von unserem umfeld korrupiert.
+Aber als Kind handeln wir noch <i>ohne</i> Sinn für Gut und Böse. Erst mit der Vernunft handeln wir moralisch, wenn wir gutes <i>bewusst, aus eigenem Wille</i> wählen.
+</details>
+
+<details><summary>Was ist das Subjekt - Objekt verhältnis</summary>
+Das Kind wird hierbei in der Erziehung Objektifiziert - seine Menschlichkeit dabei ignoriert. Der Erzieher sieht es als seine Aufgabe, das Kind zu formen und aus ihm zu machen, was er will. Das Kind selbst bekommt dabei keine mitsprache.
+
+<img src="eduktion.png">
+
+<a href="../antipädagogik.html">vgl. Ekkehard von Braunmühl - Zeit für Kinder</a>
+</details>
+
+
+
+<details><summary>Autor und Titel?<img src="zitat01.png"></summary>
+<a href="../habenodersein.html">vgl. Erich Fromm - Haben oder Sein</a>
+<b>Schlüsselbegriffe</b>: Uniform, Titel, Autorität
+<b>Übungsfrage</b>: Welche aspekte des Seins-Mensch sollte ein guter Lehrer verkörpern? Wie könnte das Haben-denken guten Unterricht stören? 
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat02.png"></summary>
+<a href="../universalgeschichte.html">Friedrich Schiller - Was heißt und zu welchem Ende studiert man Universalgeschichte?</a>
+<b>Schlüsselbegriffe</b>: Philosophischer Kopf, Brotgelehrter 
+<b>Übungsfrage</b>: Was motiviert einen philosophischen Kopf dazu, Lehrer zu werden? 
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat03.png"></summary>
+<a href="../chancenungleichheit.html">Pierre Bourdieu - Die Konservative Schule</a>
+<b>Schlüsselbegriffe</b>: Ungleichheiten, Milieus
+<b>Übungsfrage</b>: Was macht die Schule "konservativ"? Inwiefern können individuelle Lehrer dagegen wirken? 
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat04.png"></summary>
+<a href="../eduktion.html">Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a>
+<b>Schlüsselbegriffe</b>: Interesse, Bevölkerungsgruppen, Handwerker, Kaufleute, Intellektuelle
+<b>Übungsfrage</b>: Was versteht Bolle unter "Fortschritt"? Warum gilt es diesen zu Hinterfragen? 
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat05.png"></summary>
+<a href="../unterdrückte.html">Paulo Freire - Pädagogik der Unterdrückten</a>
+<b>Schlüsselbegriffe</b>: Unterdrücker, herrschende, in Frage stellen, passiv empfangen
+<b>Übungsfrage</b>: Was meint Freire mit "Biophil"? 
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat06.png"></summary>
+<a href="../eduktion.html">Rainer Bolle - Zur Problematik des Erziehungsbegriffs</a>
+<b>Schlüsselbegriffe</b>: Ziehen, Zerren
+<b>Übungsfrage</b>: Was ist die im Titel angesprochene "problematik"? Was ist Bolle's Lösungsansatz dazu?  
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat07.png"></summary>
+<a href="../habenodersein.html">vgl. Erich Fromm - Haben oder Sein</a>
+<b>Schlüsselbegriffe</b>: Selbstsucht, Habgier
+<b>Übungsfrage</b>: Wie könnte man seinen Schülern den Seins-Modus näher bringen?  
+</details>
+
+<details><summary>Autor und Titel?<img src="zitat08.png"></summary>
+<a href="../leistungsprinzip.html">Wolfgang Klafki - Sinn und Unsinn des Leistungsprinzips</a>
+<b>Schlüsselbegriffe</b>: Leistung, Unterschichtkinder
+<b>Übungsfrage</b>: Was ist der benannte Sinn und Unsinn der Leistung? Was wäre ein pädagogischer Wertvolleres verständnis von "Leistung" in der Schule?
+</details>
+
+
+<details><summary>Autor und Titel?<img src="zitat09.png"></summary>
+<a href="../antipädagogik.html">Ekkehard von Braunmühl - Zeit für Kinder</a>
+<b>Schlüsselbegriffe</b>: Substantielle Erziehung, Kinderfeindlich
+<b>Übungsfrage</b>: Zwischen welche Arten der Erziehung unterscheidet Braunmühl? Welche Kritisiert er und warum? Auch: Was ist, aus Sicht der klassischen Pädagogik, das Problem mit der Antipädagogik?
+</details>
+
+
+</body>
+
+<!--
+Noch fehlende Begriffe:
+
+Besinnung
+Ermutigung
+affirmativ - nonaffirmativ
+Theorie - Praxis
+Entfremdung
+Flattersinn
+Gedankenkreis
+Gesichtskreis
+Freiheit - Abhängigkeit
+Bürgerliche Gesellschaft
+Pädagogik
+Päd. Takt
+Fremd- und Selbsterziehung - Nohl
+Vervollkommenung
+Bilgsamkeit
+Dialektik
+Generationenverhältnis
+Interesse
+Rezeptewissen
+Trivialisierung
+Gemeinschaft
+Machtstreben
+Verzärtelung 
+
+-->
+
+
