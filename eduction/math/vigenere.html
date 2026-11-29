@@ -7,12 +7,12 @@ html {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background-color: black;
+	background-color: aliceblue;
 }
 </style>
 
 <body>
-<canvas id="htmlCanvas" width="900" height="1100" style="border: 0px;"></canvas>
+<canvas id="htmlCanvas" width="900" height="890" style="border: 2px solid black;"></canvas>
 </body>
 
 <script>
@@ -21,10 +21,10 @@ const ctx = canvas.getContext("2d");
 
 const alphabet  = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-let text_input  = "HALLO WELT";
+let text_input  = "";
 let text_key    = "GEHEIMNIS";
 let text_output = "";
-let key	        = ""; update_key();
+let key	        = ""; 
 
 var selected = "text"
 
@@ -32,106 +32,88 @@ const output_y  = 1030;
 
 let mouse = { x: 0, y: 0, click: false };
 
-let animating         = false;
-let anim_speed_mult   = 1;
-let letter_to_animate = 0;
-let animation_timer   = 0;
-
-let highlight_y = 0;
-let highlight_x = 0;
-
 function draw() {
 
 	ctx.font = "40px Courier New";
 	canvas.style.cursor = "auto"; 
 
 	// background
-	ctx.fillStyle = "darkslategray";
+	ctx.fillStyle = "white";
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-	// Play/Pause button
-	if (button( (animating)? "⏹️" : "⏯️",
-		836, output_y + 45)) { 
-		animating = !animating; 
-		selected = "text"
-
-		if (text_output.length == text_input.length) {
-			animation_reset()
-			animating = true
-		}
-	}
-
-	// Single step of animation
-	if (button("▶️", 785, output_y + 45)) {
-
-		if (text_output.length == text_input.length) {
-			animation_reset()
-		}
-		animating = false; 
-		animation_step(); 
-	}	
-
-	// Continuous animation
-	if (animating) {
-		animation_timer++
-		if (animation_timer >= 30 * anim_speed_mult) {
-	
-			animation_step();
-		
-			animation_timer = 0;
-			anim_speed_mult *= 0.9
-			if (anim_speed_mult < 0.5) { 
-				anim_speed_mult = 0.5 }
-		}
-	}
-
 	// MESSAGE text area
-	ctx.fillText("✉️", 20, 55);
-	ctx.fillStyle = "lightgreen";
+	ctx.fillStyle = "lightskyblue";
 	var text_input_display = text_input
 	const d = new Date();
-	if (!animating && selected == "text" && d.getSeconds() % 2 == 0) { 
+	if (selected == "text" && d.getSeconds() % 2 == 0 && text_input.length < 33) { 
 		text_input_display = text_input_display + "_" }
-	if (label(55, text_input_display)) {
-		selected = "text"
-	}
+
+	if (label(55, text_input_display)) { selected = "text" }
+	ctx.fillStyle = "midnightblue"
+	ctx.fillText("✉", 30, 55);
 
 	// KEY text area
-	ctx.fillText("🗝️", 20, 110);
-	ctx.fillStyle = "salmon";
+	ctx.fillStyle = "coral";
 	var key_display = text_key
-	if (!animating && selected == "key" && d.getSeconds() % 2 == 0) { 
+	if (selected == "key" && d.getSeconds() % 2 == 0 && text_key.length < 33) { 
 		key_display = key_display + "_" }
-	if (animating) { key_display = key }
-	if (label(110, key_display)) {
-		selected = "key"
+
+	if (label(110, key_display)) { selected = "key" }
+	ctx.fillStyle = "brown"
+	ctx.fillText("⚷", 30, 110);
+
+	// output label
+	ctx.fillStyle = "lightgreen";
+	label(165, text_output, false)
+	ctx.fillStyle = "darkgreen"
+	ctx.fillText("ꗃ", 30, 165);
+	
+
+
+	// markierung von den buchstaben in der tabelle
+	let highlight_x = alphabet.indexOf(last_char(text_input))
+	let highlight_y = alphabet.indexOf(keychar_at_index( text_input.length-1 ))
+
+	if (highlight_x >= 0 && highlight_y >= 0) {
+
+		ctx.lineWidth = "4"
+
+		ctx.beginPath()
+		// message char
+		ctx.arc(137, 
+			216 + 25*highlight_y, 15, 0, Math.PI*2);
+		ctx.strokeStyle = "coral"
+		ctx.stroke()
+
+		ctx.beginPath()
+		// key char
+		ctx.arc(137 + 25*highlight_x, 
+			216, 15, 0, Math.PI*2);
+		ctx.strokeStyle = "cornflowerblue"
+		ctx.stroke()
+
+		ctx.beginPath()
+		// selected char
+		ctx.arc(137 + 25*highlight_x, 
+			216 + 25*highlight_y, 15, 0, Math.PI*2);
+		ctx.strokeStyle = "forestgreen"
+		ctx.stroke()
 	}
 
-	// message output
-	ctx.fillText("✉️",  20, output_y); ctx.fillText("🔒", 20, output_y);
-	ctx.fillStyle = "lightblue";
-	if (text_output.length == 0) { ctx.fillText("...", 90, output_y) }
-	else { ctx.fillText(text_output, 90, output_y) }
-
-
-	// trithemius-table
-	// - highlights
-	ctx.fillStyle = "#2F06";
-	ctx.fillRect(37 + 32*highlight_y, 140, 29, 830);
-	ctx.fillStyle = "#F208";
-	ctx.fillRect(37, 140+ 32*highlight_x, 830, 29);
-
-	ctx.fillStyle = "#Fa08";
-	ctx.fillRect(37 + 32*highlight_y, 140+ 32*highlight_x, 29, 29);
-
 	// - buchstaben
-	ctx.font = "35px Courier New";
+	ctx.font = "25px Courier New";
 	alph = alphabet;
 	for (y=0; y<alph.length; y++) {
 		for (x=0; x<alph.length; x++) {
-			ctx.fillStyle = "white";
-			if (x*y==0) { ctx.fillStyle = "lightblue" }
-			ctx.fillText(alph[x], 40 + 32*x, 165 + 32*y)
+			ctx.fillStyle = "lightblue";
+
+			if (x == highlight_x && y == highlight_y) {
+				ctx.fillStyle = "black"
+			} else if (x == highlight_x) { 
+				ctx.fillStyle = "cornflowerblue"
+			} else if (y == highlight_y) { 
+				ctx.fillStyle = "coral" }
+			ctx.fillText(alph[x], 130 + 25*x, 225 + 25*y)
 		}
 		alph = c_cypher(alph, 1);
 	}    
@@ -144,40 +126,12 @@ setTimeout("draw()", 50);
 }
 draw();
 
-
-function animation_step() {
-// continue the animation by one step
-
-	if (text_output.length == 0 || text_output.length == text_input.length) {
-	// starting from the beginning
-		text_output = "";
-	} else {
-	// continuing the animation
-		letter_to_animate++
-	}
-
-	while (letter_to_animate <= text_input.length && 
-		alphabet.indexOf(text_input[letter_to_animate]) == -1) {
-		text_output = text_output+ text_input[letter_to_animate]
-		letter_to_animate++
-	}
-
-	text_output = [text_output, 
-			v_cypher(text_input[letter_to_animate], 
-			key[letter_to_animate])].join("");
-
-	highlight_y = alphabet.indexOf(text_input[letter_to_animate])
-	highlight_x = alphabet.indexOf(key[letter_to_animate])
-	
-	if (letter_to_animate >= text_input.length-1) { animating = false; }
-	
+function last_char(text) {
+	return text[text.length-1]
 }
 
-function animation_reset() {
-	letter_to_animate = 0;
-	text_output = "";
-	highlight_x = 0; 
-	highlight_y = 0;
+function keychar_at_index(i) {
+	return text_key[ (i%text_key.length)] 
 }
 
 
@@ -196,9 +150,6 @@ canvas.addEventListener('mousemove', function(evt) {
 // keyboard input
 window.addEventListener('keydown', function(evt) {
 	
-	animation_reset()
-	animating = false
-
 	if (selected=="text") {
 
 		if (evt.keyCode == 32 || (evt.keyCode >= 65 && evt.keyCode <= 90)) {
@@ -218,64 +169,22 @@ window.addEventListener('keydown', function(evt) {
 		text_key = text_key.substring(0, 33)
 	}
 
-		update_key()
-
+	v_cypher()
 
 }, false);
 
 
 
-function update_key() {
-// Given the user-entered "text_key", we create a valid key for the cypher.
-// it needs to be the same length as the message (we just repeat it to match)
-// and needs to have spaces that match the message as well.
-
-
-	// filtering out non-alphabet characters
-	for (i=0; i<text_key.length; i++) {
-		if (alphabet.indexOf(text_key[i]) == -1) { 
-			text_key = text_key.replace(text_key[i], "")
-			i--;
-		}
-	}
-
-	// cant work without a key
-	if (text_key == "") { text_key = "A" } 
-	key = text_key
-
-	// getting rid of previous spaces
-	key = key.replaceAll(" ", "")
-
-	// repeating the key so that it is long enough
-	while (key.length < 35) {
-		key = [key, key].join("");
-	}
-
-	// adding spaces to the key wherever text_input has them
-	for (i=0; i<text_input.length; i++) {
-		if (text_input[i] == ' ') {
-			key = [key.slice(0, i), 
-				" ", 
-				key.slice(i, key.length)].join("");
-		}
-	}
-
-	// trimming to appropriate length
-	key = key.substring(0, text_input.length);
-}
-
-
-
-
-
-function label(y, text="") {
+function label(y, text="", check_cursor=true) {
 // draws text on a rectangle of set size
 // returns whether the user clicked on it 
 
-	ctx.fillRect(80, y-35, canvas.width-20-80, 45);
+	ctx.fillRect(20, y-35, canvas.width-40, 45);
 
 	ctx.fillStyle = "black";
-	ctx.fillText(text, 85, y)
+	ctx.fillText(text, 75, y)
+
+	if (!check_cursor) { return false }
 
 	if (mouse.x > 20 && mouse.x < canvas.width-10-80 &&
 		mouse.y > y-35 && mouse.y < y+12) { 
@@ -286,23 +195,6 @@ function label(y, text="") {
 	return false
 }
 
-function button(icon, x, y) {
-// button intended to use a single emoji as its graphic
-// returns whether the user clicked on it
-
-	ctx.fillStyle = "darkblue";
-	ctx.fillText(icon, x, y)
-
-	if (mouse.x > x && mouse.x < x+50 &&
-		mouse.y > y-40 && mouse.y < y+10) {
-			canvas.style.cursor = "pointer"; 
-			return mouse.click;
-	} 
-	return false
-}
-
-
-// -------------------------------------------------------------- //
 
 function c_cypher(inp, offset) {
 
@@ -310,7 +202,7 @@ function c_cypher(inp, offset) {
 
 	// Just rotating every letter by the given amount
 
-	for (i=0; i<inp.length; i++) {
+	for (let i=0; i<inp.length; i++) {
 
 		let cp = inp[i].toUpperCase().codePointAt(0)
 		
@@ -333,17 +225,31 @@ function c_cypher(inp, offset) {
 	return out
 }
 
-function v_cypher(inp="", key="") {
-// key must be at least as long as inp!
 
-	let out = ""
-	for (i=0; i<inp.length; i++) {
-		// Essentially, we have a series of ceasar cyphers.
-		// The key for every ceasar cypher is the index of the keyword-letter at that position
-		let letter = c_cypher(inp[i], alphabet.indexOf(key))
-		out = [out, letter].join("");
+function v_cypher() {
+
+	text_output = ""
+
+	for (let i=0; i<text_input.length; i++) {
+
+		if (text_input[i] == " ") {
+			text_output = text_output + " "
+			continue }
+
+		let shifted_alphabet = c_cypher(alphabet, 
+			alphabet.indexOf( keychar_at_index(i)))
+
+		let index_in_alphabet = alphabet.indexOf( text_input[i] )
+
+		let letter = shifted_alphabet[index_in_alphabet]
+
+		text_output = text_output.concat(letter)
+
+		console.log(i)
 	}
-	return out
+
+	console.log(text_output)
 }
+
 
 </script>
