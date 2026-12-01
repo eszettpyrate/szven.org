@@ -60,15 +60,27 @@ function draw() {
 	if (button("◄", 70, 240)) { 
 		offset++;
 		if (offset > 25) { offset = 0; }
-		input_text = ""
-		outputchar = []
+		// update the output for the new offset
+		for (i=0; i<outputchar.length; i++) {
+			if (outputchar[i].converted) {
+				outputchar[i].c = caesar_cypher_letter(input_text[i])
+
+			}
+		}
 	}
 	// - decrease
 	if (button("►", 790, 240)) {
 		offset--;
 		if (offset < 0) { offset = 25; }
-		input_text = ""
-		outputchar = []
+		// update the output for the new offset
+		for (i=0; i<outputchar.length; i++) {
+			if (outputchar[i].converted) {
+				outputchar[i].c = caesar_cypher_letter(input_text[i])
+
+			}
+		}
+
+
 	}
 	// - current offset number
 	let offset_text = (26-offset).toString()
