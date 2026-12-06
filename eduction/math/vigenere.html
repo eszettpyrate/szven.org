@@ -26,6 +26,13 @@ let text_key    = "GEHEIMNIS";
 let text_output = "";
 let key	        = ""; 
 
+let highlight_x = -1;
+let highlight_y = -1;
+let selected_1_x = 0;
+let selected_1_y = 0;
+let selected_2_x = 0;
+let selected_2_y = 0;
+
 var selected = "text"
 
 const output_y  = 1030;
@@ -41,11 +48,12 @@ function draw() {
 	ctx.fillStyle = "white";
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+
 	// MESSAGE text area
 	ctx.fillStyle = "lightskyblue";
 	var text_input_display = text_input
 	const d = new Date();
-	if (selected == "text" && d.getSeconds() % 2 == 0 && text_input.length < 33) { 
+	if (selected == "text" && d.getSeconds() % 2 == 0 && text_input.length < 32) { 
 		text_input_display = text_input_display + "_" }
 
 	if (label(55, text_input_display)) { selected = "text" }
@@ -55,7 +63,7 @@ function draw() {
 	// KEY text area
 	ctx.fillStyle = "coral";
 	var key_display = text_key
-	if (selected == "key" && d.getSeconds() % 2 == 0 && text_key.length < 33) { 
+	if (selected == "key" && d.getSeconds() % 2 == 0 && text_key.length < 32) { 
 		key_display = key_display + "_" }
 
 	if (label(110, key_display)) { selected = "key" }
@@ -68,16 +76,27 @@ function draw() {
 	ctx.fillStyle = "darkgreen"
 	ctx.fillText("ꗃ", 30, 165);
 	
-
-
-	// markierung von den buchstaben in der tabelle
-	let highlight_x = alphabet.indexOf(last_char(text_input))
-	let highlight_y = alphabet.indexOf(keychar_at_index( text_input.length-1 ))
-
 	if (highlight_x >= 0 && highlight_y >= 0) {
 
+		// markierung von den buchstaben in der tabelle
 		ctx.lineWidth = "4"
 
+		// selected char
+		// rubberbanding
+		selected_1_y = selected_1_y + (highlight_y - selected_1_y)*0.15
+		selected_2_x = selected_2_x + (highlight_x - selected_2_x)*0.15
+	
+		ctx.strokeStyle = "forestgreen"
+		ctx.beginPath()
+		ctx.arc(137 + 25*selected_1_x, 
+			216 + 25*selected_1_y, 15, 0, Math.PI*2);
+		ctx.stroke()
+		ctx.beginPath()
+		ctx.arc(137 + 25*selected_2_x, 
+			216 + 25*selected_2_y, 15, 0, Math.PI*2);
+		ctx.stroke()
+
+		
 		ctx.beginPath()
 		// message char
 		ctx.arc(137, 
@@ -91,13 +110,32 @@ function draw() {
 			216, 15, 0, Math.PI*2);
 		ctx.strokeStyle = "cornflowerblue"
 		ctx.stroke()
+		
+
+
+
+		// circle around the current letters
+		ctx.lineWidth = "2"
 
 		ctx.beginPath()
-		// selected char
-		ctx.arc(137 + 25*highlight_x, 
-			216 + 25*highlight_y, 15, 0, Math.PI*2);
+		// message char
+		ctx.rect(50 + 25*text_input.length, 21, 26, 43)
+		ctx.strokeStyle = "midnightblue"
+		ctx.stroke()
+		ctx.beginPath()
+		// key char
+		let key_position = (text_input.length%text_key.length)
+		if (key_position == 0) { key_position = text_key.length }
+		ctx.rect(50 + 25*key_position, 76, 26, 43)
+		ctx.strokeStyle = "brown"
+		ctx.stroke()
+		ctx.beginPath()
+		// output char
+		ctx.rect(50 + 25*text_output.length, 131, 26, 43)
 		ctx.strokeStyle = "forestgreen"
 		ctx.stroke()
+		ctx.beginPath()
+
 	}
 
 	// - buchstaben
@@ -157,7 +195,7 @@ window.addEventListener('keydown', function(evt) {
 		} else if (evt.keyCode == 8) {
 			text_input = text_input.substring(0, text_input.length -1 )
 		}
-		text_input  = text_input.substring(0, 33)
+		text_input  = text_input.substring(0, 32)
 
 	} else {
 
@@ -166,7 +204,7 @@ window.addEventListener('keydown', function(evt) {
 		} else if (evt.keyCode == 8) {
 			text_key = text_key.substring(0, text_key.length -1 )
 		}
-		text_key = text_key.substring(0, 33)
+		text_key = text_key.substring(0, 32)
 	}
 
 	v_cypher()
@@ -179,10 +217,13 @@ function label(y, text="", check_cursor=true) {
 // draws text on a rectangle of set size
 // returns whether the user clicked on it 
 
-	ctx.fillRect(20, y-35, canvas.width-40, 45);
+	ctx.fillRect(20, y-35, canvas.width-44, 45);
 
 	ctx.fillStyle = "black";
-	ctx.fillText(text, 75, y)
+
+	for (let i=0; i<text.length; i++) {
+		ctx.fillText(text[i], 75 + 25*i, y)
+	}
 
 	if (!check_cursor) { return false }
 
@@ -245,10 +286,23 @@ function v_cypher() {
 
 		text_output = text_output.concat(letter)
 
-		console.log(i)
 	}
 
-	console.log(text_output)
+
+	highlight_x = alphabet.indexOf(last_char(text_input))
+	highlight_y = alphabet.indexOf(keychar_at_index( text_input.length-1 ))
+
+	if (last_char(text_input) == " ") {
+		highlight_x = -1
+		highlight_y = -1
+	}
+
+	selected_1_x = highlight_x
+	selected_1_y = 0
+
+	selected_2_x = 0
+	selected_2_y = highlight_y
+	
 }
 
 

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<title>Trithemius</title>
+<style>
+html { 
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: aliceblue;
+}
+</style>
+
+<body>
+<canvas id="htmlCanvas" width="900" height="880" style="border: 2px solid black;"></canvas>
+</body>
+
+<script>
+const canvas = document.getElementById("htmlCanvas");
+const ctx = canvas.getContext("2d");
+
+const alphabet  = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+let text_input  = "";
+let text_output = "";
+let key	        = ""; 
+
+let highlight_x = -1;
+let highlight_y = -1;
+let selected_x = 0;
+let selected_y = 0;
+
+const output_y  = 1030;
+
+let mouse = { x: 0, y: 0, click: false };
+
+function draw() {
+
+	ctx.font = "40px Courier New";
+	canvas.style.cursor = "auto"; 
+
+	// background
+	ctx.fillStyle = "white";
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+
+	// MESSAGE text area
+	ctx.fillStyle = "lightskyblue";
+	var text_input_display = text_input
+	const d = new Date();
+	if (d.getSeconds() % 2 == 0 && text_input.length < 32) { 
+		text_input_display = text_input_display + "_" }
+
+	if (label(55, text_input_display)) { selected = "text" }
+	ctx.fillStyle = "midnightblue"
+	ctx.fillText("✉", 30, 55);
+
+	// output label
+	ctx.fillStyle = "lightgreen";
+	label(130, text_output, false)
+	ctx.fillStyle = "darkgreen"
+	ctx.fillText("ꗃ", 30, 135);
+
+	// numbers under input
+	ctx.font = "18px Courier New";
+	for (let i=0; i<text_input.length; i++) {
+		ctx.fillStyle = "cornflowerblue";
+		if (i==text_input.length-1) { ctx.fillStyle = "midnightblue"; }
+		let numb = ""+(i+1)
+		ctx.fillText(numb, 77 + i*25, 85 )
+	}
+
+	if (highlight_x >= 0 && highlight_y >= 0) {
+
+		// markierung von den buchstaben in der tabelle
+		ctx.lineWidth = "4"
+
+		// selected row
+		// rubberbanding
+		selected_y = selected_y + (highlight_y - selected_y)*0.15
+		ctx.lineWidth = "3"
+		ctx.fillStyle = "PowderBlue"
+		ctx.fillRect(84, 185 + 25*(highlight_y), 700, 24)
+
+		// circles
+		ctx.beginPath()
+		// key char
+		ctx.arc(137 + 25*highlight_x, 
+			196, 15, 0, Math.PI*2);
+		ctx.strokeStyle = "midnightblue"
+		ctx.stroke()
+	
+		ctx.strokeStyle = "forestgreen"
+		ctx.beginPath()
+		ctx.arc(137 + 25*selected_x, 
+			196 + 25*selected_y, 15, 0, Math.PI*2);
+		ctx.stroke()
+
+		// circle around the current letters
+		ctx.lineWidth = "2"
+
+		ctx.beginPath()
+		// message char
+		ctx.rect(50 + 25*text_input.length, 21, 26, 43)
+		ctx.strokeStyle = "midnightblue"
+		ctx.stroke()
+		ctx.beginPath()
+		// output char
+		ctx.rect(50 + 25*text_output.length, 96, 26, 43)
+		ctx.strokeStyle = "forestgreen"
+		ctx.stroke()
+		ctx.beginPath()
+
+	}
+
+	// - buchstaben
+	alph = alphabet;
+	for (y=0; y<alph.length; y++) {
+	
+		let numb = ""+y
+		if (numb.length == 1) { numb = "0"+numb }
+		if (numb == "00")     { numb = "" }
+	
+		ctx.font = "20px Courier New";
+		ctx.fillStyle = "midnightblue";
+		ctx.fillText(numb, 90, 205 + 25*y)
+
+		ctx.font = "25px Courier New";
+		for (x=0; x<alph.length; x++) {
+			ctx.fillStyle = "gray";
+			if (y == 0) { ctx.fillStyle = "cornflowerblue" }
+			if (x == highlight_x || y == highlight_y) { ctx.fillStyle = "black" }
+
+			ctx.fillText(alph[x], 130 + 25*x, 205 + 25*y)
+		}
+		alph = c_cypher(alph, 1);
+	}    
+
+
+	// resetting 
+	mouse.click = false;
+
+setTimeout("draw()", 50);
+}
+draw();
+
+function last_char(text) {
+	return text[text.length-1]
+}
+
+
+// HTML mouse input
+canvas.addEventListener("click", function(evt) {
+	mouse.click = true;
+}, false);
+
+canvas.addEventListener('mousemove', function(evt) {
+	var rect = canvas.getBoundingClientRect();
+	mouse.x = evt.clientX - rect.left,
+	mouse.y = evt.clientY - rect.top
+}, false);
+
+// keyboard input
+window.addEventListener('keydown', function(evt) {
+	
+	if (evt.keyCode == 32 || (evt.keyCode >= 65 && evt.keyCode <= 90)) {
+		text_input = text_input + String.fromCharCode(evt.keyCode) 
+	} else if (evt.keyCode == 8) {
+		text_input = text_input.substring(0, text_input.length -1 )
+	}
+	text_input  = text_input.substring(0, 32)
+
+	t_cypher()
+
+}, false);
+
+
+
+function label(y, text="", check_cursor=true) {
+// draws text on a rectangle of set size
+// returns whether the user clicked on it 
+
+	ctx.fillRect(20, y-35, canvas.width-44, 45);
+
+	ctx.fillStyle = "black";
+
+	for (let i=0; i<text.length; i++) {
+		ctx.fillText(text[i], 75 + 25*i, y)
+	}
+	
+
+	if (!check_cursor) { return false }
+
+	if (mouse.x > 20 && mouse.x < canvas.width-10-80 &&
+		mouse.y > y-35 && mouse.y < y+12) { 
+			canvas.style.cursor = "pointer"; 
+			return mouse.click;
+	}
+
+	return false
+}
+
+
+function c_cypher(inp, offset) {
+
+	let out = ""
+
+	// Just rotating every letter by the given amount
+
+	for (let i=0; i<inp.length; i++) {
+
+		let cp = inp[i].toUpperCase().codePointAt(0)
+		
+		if (cp > 90 || cp < 65) { 
+			// characters outside the 26-letter 
+			// alphabet just get copied.
+			out = out.concat(inp[i].toUpperCase())
+			continue 
+		}
+
+		cp += offset
+		if (cp > 90) {
+			cp -= 26
+		}
+
+		let conv = String.fromCodePoint( cp );
+		out = out.concat(conv)
+		
+	}
+	return out
+}
+
+
+function t_cypher() {
+
+	text_output = ""
+
+	for (let i=0; i<text_input.length; i++) {
+
+		if (text_input[i] == " ") {
+			text_output = text_output + " "
+			continue }
+
+		let offset = i+1
+		if (offset > 25) { offset -= 25 }
+		let shifted_alphabet = c_cypher(alphabet, offset)
+
+		let index_in_alphabet = alphabet.indexOf( text_input[i] )
+
+		let letter = shifted_alphabet[index_in_alphabet]
+
+		text_output = text_output.concat(letter)
+
+	}
+
+
+	highlight_y = (text_input.length%25)
+	if (highlight_y==0) { highlight_y = 25 }
+
+	highlight_x = alphabet.indexOf(last_char(text_input))
+
+	selected_x = highlight_x
+	selected_y = 0
+
+}
+
+
+</script>
